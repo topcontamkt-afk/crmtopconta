@@ -20,17 +20,27 @@ import {
   Search,
   Store,
   CalendarClock,
+  Building2,
+  PiggyBank,
+  ShieldAlert,
+  Bot,
 } from "lucide-react";
 import { useAuth, type AuthUser } from "./context/AuthContext";
 import Login from "./pages/Login";
 import Clients from "./pages/Clients";
 import ClientProfile from "./pages/ClientProfile";
+import PedidosTitular from "./pages/PedidosTitular";
 import Ciclos from "./pages/Ciclos";
 import Segments from "./pages/Segments";
 import CampaignList from "./pages/campaigns/CampaignList";
 import CampaignWizard from "./pages/campaigns/CampaignWizard";
 import CampaignReport from "./pages/campaigns/CampaignReport";
 import CampaignWizardClassic from "./pages/campaigns/CampaignWizardClassic";
+import HorariosEnvio from "./pages/campaigns/HorariosEnvio";
+import Convenios from "./pages/Convenios";
+import Financeiro from "./pages/Financeiro";
+import Risco from "./pages/Risco";
+import Assistente from "./pages/Assistente";
 import Integrations from "./pages/Integrations";
 import Automations from "./pages/Automations";
 import AuditLog from "./pages/AuditLog";
@@ -41,6 +51,8 @@ import Settings from "./pages/Settings";
 import Account from "./pages/Account";
 import Users from "./pages/Users";
 import NotificationBell from "./components/NotificationBell";
+import InboxAlerts from "./components/InboxAlerts";
+import { areaDoCaminho, podeVer, primeiraTelaLiberada } from "./utils/areas";
 import { SidebarNav, type NavGroupData, type NavItemData } from "./components/ui/dashboard-sidebar";
 
 // Carregado sob demanda: é a única tela que usa a lib de gráficos (recharts), que sozinha
@@ -64,6 +76,21 @@ function RequireAuth({ children }: { children: JSX.Element }) {
  * isso só evita que quem não tem o papel chegue a uma tela quebrada por acesso direto à URL).
  * Nunca introduz uma restrição de papel que não exista no backend.
  */
+/** Barra a tela de uma área não liberada (acesso direto pelo endereço): vai para a primeira liberada. */
+function AreaRouteGuard({ children }: { children: JSX.Element }) {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  const area = areaDoCaminho(pathname);
+  if (!user || !area || podeVer(user.areas, area)) return children;
+  const destino = primeiraTelaLiberada(user.areas);
+  try {
+    sessionStorage.setItem("accessDenied", "1");
+  } catch {
+    // storage indisponível: só perde o aviso
+  }
+  return destino ? <Navigate to={destino} replace /> : <Navigate to="/account" replace />;
+}
+
 function RoleGate({ allowedRoles, children }: { allowedRoles: AuthUser["role"][]; children: JSX.Element }) {
   const { user } = useAuth();
   if (!user || !allowedRoles.includes(user.role)) {
@@ -80,10 +107,16 @@ function RoleGate({ allowedRoles, children }: { allowedRoles: AuthUser["role"][]
 }
 
 function Layout({ children }: { children: JSX.Element }) {
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [accessDenied, setAccessDenied] = useState(false);
+
+  // As áreas liberadas podem ter mudado desde o login: confere uma vez ao abrir o sistema
+  useEffect(() => {
+    refreshUser().catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     try {
@@ -101,6 +134,7 @@ function Layout({ children }: { children: JSX.Element }) {
       items: [
         { id: "dashboard", title: "Dashboard", icon: LayoutDashboard, path: "/" },
         { id: "search", title: "Buscar", icon: Search, shortcut: "⌘K" },
+        { id: "assistente", title: "Assistente IA", icon: Bot, path: "/assistente" },
       ],
     },
     {
@@ -110,6 +144,9 @@ function Layout({ children }: { children: JSX.Element }) {
         { id: "segments", title: "Segmentos", icon: Layers, path: "/segments" },
         { id: "commerce", title: "Comércio credenciado", icon: Store, path: "/commerce" },
         { id: "ciclos", title: "Ciclos das cidades", icon: CalendarClock, path: "/ciclos" },
+        { id: "convenios", title: "Convênios", icon: Building2, path: "/convenios" },
+        { id: "financeiro", title: "Financeiro", icon: PiggyBank, path: "/financeiro" },
+        { id: "risco", title: "Risco de abandono", icon: ShieldAlert, path: "/risco" },
       ],
     },
     {
@@ -130,6 +167,12 @@ function Layout({ children }: { children: JSX.Element }) {
       ],
     },
   ];
+
+  // Acesso por área: o menu só mostra o que a pessoa pode abrir (a conferência real é no servidor)
+  const visiveis = groups
+    .map((g) => ({ ...g, items: g.items.filter((i) => (i.id === "search" ? podeVer(user?.areas, "clients") : podeVer(user?.areas, i.id as any))) }))
+    .filter((g) => g.items.length > 0);
+  groups.splice(0, groups.length, ...visiveis);
 
   if (user?.role === "ADMIN") {
     groups.push({
@@ -191,6 +234,7 @@ function Layout({ children }: { children: JSX.Element }) {
             </button>
           </div>
         )}
+        <InboxAlerts />
         <div className="topbar">
           <div />
           <div style={{ display: "flex", alignItems: "center" }}>
@@ -218,6 +262,7 @@ export default function App() {
         element={
           <RequireAuth>
             <Layout>
+              <AreaRouteGuard>
               <Routes>
                 <Route
                   path="/"
@@ -228,9 +273,14 @@ export default function App() {
                   }
                 />
                 <Route path="/clients" element={<Clients />} />
+                <Route path="/clients/pedidos-titular" element={<PedidosTitular />} />
                 <Route path="/clients/:id" element={<ClientProfile />} />
                 <Route path="/segments" element={<Segments />} />
                 <Route path="/ciclos" element={<Ciclos />} />
+                <Route path="/convenios" element={<Convenios />} />
+                <Route path="/financeiro" element={<Financeiro />} />
+                <Route path="/risco" element={<Risco />} />
+                <Route path="/assistente" element={<Assistente />} />
                 <Route path="/inbox" element={<Inbox />} />
                 <Route path="/perfis-renda/:perfil?" element={<PerfisRenda />} />
                 <Route
@@ -243,6 +293,7 @@ export default function App() {
                 />
                 <Route path="/campaigns" element={<CampaignList />} />
                 <Route path="/campaigns/new" element={<CampaignWizard />} />
+                <Route path="/campaigns/horarios" element={<HorariosEnvio />} />
                 <Route path="/campaigns/classic" element={<CampaignWizardClassic />} />
                 <Route path="/campaigns/manual" element={<Navigate to="/campaigns/new?publico=planilha" replace />} />
                 <Route path="/campaigns/:id/report" element={<CampaignReport />} />
@@ -271,6 +322,7 @@ export default function App() {
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/account" element={<Account />} />
               </Routes>
+              </AreaRouteGuard>
             </Layout>
           </RequireAuth>
         }
