@@ -12,6 +12,8 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "ts-node prisma/seed.ts",
+    "demo:gerar": "ts-node scripts/demo/generate.ts",
+    "demo:carregar": "ts-node scripts/demo/seed.ts",
     "test": "jest --runInBand"
   },
   "dependencies": {

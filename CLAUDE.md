@@ -401,3 +401,11 @@ combination logic (`segments.test.ts`), CPF/phone masking and hashing
 (`masking.test.ts`), login rate-limiting/lockout (`authSecurity.test.ts`),
 and the A/B significance z-test (`statistics.test.ts`). No frontend test
 suite exists yet.
+
+### Dados fictícios de demonstração
+
+`backend/scripts/demo/` (`npm run demo:gerar` / `npm run demo:carregar`, ver o README da pasta): gera 2.000 clientes e o extrato
+(`backend/demo-data/`) a partir do ciclo de cada cidade e carrega tudo, campanhas com grupo de controle incluídas, em um tenant dedicado
+pelos mesmos importadores da tela. Tudo fictício e determinístico (`--semente`, `--fim`). Os resultados das campanhas saem do relatório
+real, não são gravados prontos.
+
