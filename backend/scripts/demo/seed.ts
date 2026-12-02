@@ -18,6 +18,7 @@
 import fs from "fs";
 import path from "path";
 import bcrypt from "bcryptjs";
+import { parseCsv } from "./csvlib";
 
 function arg(name: string, def = ""): string {
   const i = process.argv.indexOf(`--${name}`);
@@ -28,38 +29,6 @@ const flag = (name: string) => process.argv.includes(`--${name}`);
 // O client compartilhado lê DATABASE_URL ao ser importado: troca pelo role administrativo antes.
 process.env.DATABASE_URL = process.env.DATABASE_URL_ADMIN || process.env.DATABASE_URL;
 
-/* ───────────── CSV simples (aspas, vírgulas e quebras de linha dentro de aspas) ───────────── */
-function parseCsv(text: string): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = "";
-  let q = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (q) {
-      if (ch === '"' && text[i + 1] === '"') {
-        cell += '"';
-        i++;
-      } else if (ch === '"') q = false;
-      else cell += ch;
-    } else if (ch === '"') q = true;
-    else if (ch === ",") {
-      row.push(cell);
-      cell = "";
-    } else if (ch === "\n" || ch === "\r") {
-      if (ch === "\r" && text[i + 1] === "\n") i++;
-      row.push(cell);
-      cell = "";
-      if (row.length > 1 || row[0] !== "") rows.push(row);
-      row = [];
-    } else cell += ch;
-  }
-  if (cell !== "" || row.length) {
-    row.push(cell);
-    rows.push(row);
-  }
-  return rows;
-}
 const norm = (s: string) => s.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "");
 
 const CLIENTES_MAP: Record<string, string> = {

@@ -46,3 +46,22 @@ tenant existente: `--tenant-id <uuid>`; se ele já tiver clientes o script recus
 - Não há botão de "apagar o demo": use um tenant só para ele e apague o tenant (ou o projeto de teste) depois.
 - O envio de WhatsApp real **não** é acionado: as mensagens já entram como enviadas/entregues/lidas. Não conecte a Meta
   nesse tenant antes de apresentar, para nenhuma campanha ser disparada de verdade.
+
+## Homologação na Cloudflare (Worker `crmtopconta-hml`, banco D1)
+
+A homologação usa D1 (SQLite), não Postgres, então o `demo:carregar` não se aplica. Em vez dele:
+
+```bash
+cd backend
+npm run demo:gerar      # opcional: refaz os arquivos com a data de hoje
+npm run demo:d1         # escreve backend/demo-data/d1/*.sql
+npx wrangler login      # uma vez, na conta Cloudflare da homologação
+bash demo-data/d1/carregar.sh        # ou: bash demo-data/d1/carregar.sh <nome-do-banco-d1>
+```
+
+Cria o tenant **TopConta Demonstração** (login `apresentacao@topconta.demo`, senha `mudar123`; troque com
+`--email`/`--senha` em `npm run demo:d1 -- --senha ...`) e **não toca** em nenhum outro tenant, como o "TopConta Demo".
+`00_limpar.sql` apaga só o tenant de demonstração (id fixo), então rodar de novo é seguro. Gera as colunas derivadas
+(hash do CPF, etapa de uso, faixa, dia do ciclo, conversão das campanhas) com as mesmas funções do sistema; a foto de
+hoje do dashboard o próprio Worker cria na primeira visita. O nome do banco D1 (`crmtopconta-hml` por padrão no script)
+é o do `wrangler.toml` do Worker — confira se o seu é outro.

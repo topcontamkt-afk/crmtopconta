@@ -14,6 +14,7 @@
     "prisma:seed": "ts-node prisma/seed.ts",
     "demo:gerar": "ts-node scripts/demo/generate.ts",
     "demo:carregar": "ts-node scripts/demo/seed.ts",
+    "demo:d1": "ts-node scripts/demo/d1sql.ts",
     "test": "jest --runInBand"
   },
   "dependencies": {
