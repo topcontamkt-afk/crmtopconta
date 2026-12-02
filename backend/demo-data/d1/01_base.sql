@@ -1,7 +1,7 @@
-INSERT INTO "Tenant" ("id", "name", "cpfSalt", "createdAt") VALUES
-('c607de52-482e-4aef-a452-8215f5b53f87', 'TopConta Demonstração', 'a75c1735-c42b-4171-ada5-cf6b2eb95ca5', '2026-12-02T11:00:00.000+00:00');
-INSERT INTO "User" ("id", "tenantId", "email", "passwordHash", "name", "role", "active", "createdAt") VALUES
-('8552a495-8026-49c3-aee5-cfefc8fb77cf', 'c607de52-482e-4aef-a452-8215f5b53f87', 'apresentacao@topconta.demo', '$2a$10$qURtE7d5RQ0pmo6NJHCXdeiDVwwOuoti7Bn.0hz64sQCc6reNujvG', 'Apresentação', 'ADMIN', 1, '2026-12-02T11:00:00.000+00:00');
+INSERT INTO "Tenant" ("id", "name", "cpfSalt", "baseLegalMarketing", "createdAt") VALUES
+('c607de52-482e-4aef-a452-8215f5b53f87', 'TopConta Demonstração', 'a75c1735-c42b-4171-ada5-cf6b2eb95ca5', 'LEGITIMO_INTERESSE', '2026-12-02T11:00:00.000+00:00');
+INSERT INTO "User" ("id", "tenantId", "email", "passwordHash", "name", "role", "active", "areas", "createdAt") VALUES
+('8552a495-8026-49c3-aee5-cfefc8fb77cf', 'c607de52-482e-4aef-a452-8215f5b53f87', 'apresentacao@topconta.demo', '$2a$10$SOlXHXRUk/PpSKBkGNXR3u6W8goVp89ruDi1g2B4hPzK0DZWqMUAy', 'Apresentação', 'ADMIN', 1, '[]', '2026-12-02T11:00:00.000+00:00');
 INSERT INTO "CicloCidade" ("id", "tenantId", "cidadeKey", "cidade", "diaAbertura", "diaFechamento", "createdAt", "updatedAt") VALUES
 ('db730599-6cae-41fe-a033-a591b0160ec6', 'c607de52-482e-4aef-a452-8215f5b53f87', 'lagarto', 'Lagarto', 15, 14, '2026-12-02T11:00:00.000+00:00', '2026-12-02T11:00:00.000+00:00'),
 ('45efbb8a-ad8f-4c34-a851-4a7985661202', 'c607de52-482e-4aef-a452-8215f5b53f87', 'natal', 'Natal', 6, 5, '2026-12-02T11:00:00.000+00:00', '2026-12-02T11:00:00.000+00:00'),

@@ -217,8 +217,9 @@ const senhaHash = bcrypt.hashSync(SENHA, 10);
 w(
   "01_base.sql",
   [
-    inserts("Tenant", ["id", "name", "cpfSalt", "createdAt"], [[TENANT_ID, NOME_TENANT, SALT, iso(AGORA)]]),
-    inserts("User", ["id", "tenantId", "email", "passwordHash", "name", "role", "active", "createdAt"], [[uid("user", 0), TENANT_ID, EMAIL, senhaHash, "Apresentação", "ADMIN", 1, iso(AGORA)]]),
+    inserts("Tenant", ["id", "name", "cpfSalt", "baseLegalMarketing", "createdAt"], [[TENANT_ID, NOME_TENANT, SALT, "LEGITIMO_INTERESSE", iso(AGORA)]]),
+    // `areas` precisa ser "[]": o DEFAULT [] do D1 vira texto vazio e o login quebra no JSON.parse
+    inserts("User", ["id", "tenantId", "email", "passwordHash", "name", "role", "active", "areas", "createdAt"], [[uid("user", 0), TENANT_ID, EMAIL, senhaHash, "Apresentação", "ADMIN", 1, "[]", iso(AGORA)]]),
     inserts("CicloCidade", ["id", "tenantId", "cidadeKey", "cidade", "diaAbertura", "diaFechamento", "createdAt", "updatedAt"], cicloRows),
     inserts("Merchant", ["id", "tenantId", "name", "nameKey", "category", "categorySource", "createdAt", "updatedAt"], merchantRows),
     inserts("SegmentDefinition", ["id", "tenantId", "name", "filters", "operator", "lastCount", "dynamic", "refreshCron", "lastRefreshedAt", "createdAt", "updatedAt"], segRows),
